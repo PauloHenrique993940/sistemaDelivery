@@ -1,0 +1,5 @@
+package br.com.delivery.controller;
+import br.com.delivery.dto.*;import br.com.delivery.service.PedidoService;import jakarta.validation.Valid;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import java.util.List;
+@RestController @RequestMapping("/api/pedidos")
+public class PedidoController {private final PedidoService service;public PedidoController(PedidoService s){service=s;}@GetMapping List<Views.PedidoView> listar(){return service.listar();}@GetMapping("/{id}") Views.PedidoView buscar(@PathVariable Long id){return service.buscar(id);}@PostMapping ResponseEntity<Views.PedidoView> criar(@Valid @RequestBody PedidoRequest r){return ResponseEntity.status(201).body(service.criar(r));}@PatchMapping("/{id}/status") Views.PedidoView cancelar(@PathVariable Long id,@RequestBody StatusRequest r){if(!"CANCELADO".equals(r.status()))throw new br.com.delivery.exception.RegraNegocioException("O único status disponível para alteração é CANCELADO.");return service.cancelar(id);}public record StatusRequest(String status){}
+}
